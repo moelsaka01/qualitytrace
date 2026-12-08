@@ -5,15 +5,23 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
 - Category: **Apps for Specialized Industries** (manufacturing)
 - Bonus prize: **Best Agents** (`rovo:agent` + 6 actions)
 
+## Links
+
+- Source: https://github.com/moelsaka01/qualitytrace
+- Installation link (Jira + Confluence, shared with anyone): see [install-link.txt](install-link.txt)
+- Privacy policy: https://github.com/moelsaka01/qualitytrace/blob/main/PRIVACY.md
+- Support: https://github.com/moelsaka01/qualitytrace/issues
+
 ## Checklist
 
-- [ ] App deployed to production and the sharing installation link works on a second, clean site
-- [ ] Demo data imported. Panel and agent tested end to end on the demo site
+- [x] App deployed to production (v2.0.0) and distribution set to "Sharing with anyone"
+- [ ] Installation link tried on a second, clean site
+- [x] Demo data imported. Agent tested end to end on the demo site (all six actions)
 - [ ] Video under 5 minutes, public on YouTube, no copyrighted music
 - [ ] Devpost text below filled in, with installation link and testing instructions
 - [ ] "How it meets the technology requirement" paragraph filled in
 - [ ] Category + bonus selected, with the bonus write-up
-- [ ] Repo (optional but helps judges) is public, with README
+- [x] Repo is public, with README and PRIVACY.md
 
 ## Video outline (about 4 minutes)
 
@@ -46,4 +54,8 @@ Jira/Confluence.
 integrating Jira, Confluence and Rovo. No external egress: all data stays on Atlassian, and the app
 is eligible for the Runs on Atlassian program.
 
-**Testing instructions.** (Installation link, then the "Demo data" steps from README.md.)
+**Testing instructions.**
+1. Open the installation link (in install-link.txt) and install QualityTrace on your Jira and Confluence site.
+2. Create a Jira project and import `demo/incidents.csv` (or create a few incidents that share a part number).
+3. Open the newest incident, e.g. "Cracked housing PN-4471-B at mounting boss". Open the QualityTrace panel and the Recurrence tab.
+4. Open Rovo, pick the **Quality Investigator** agent and ask "Has this defect happened before?". Then ask it to score the risk, find the root cause, create corrective actions and publish the 8D report to a Confluence space key. Each write asks for confirmation first.
