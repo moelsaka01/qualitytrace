@@ -1,0 +1,13 @@
+Summary,Description,Issue Type,Created
+Cracked housing PN-4471-B at mounting boss,"Customer Northline returned 14 housings PN-4471-B from lot 2291. Crack at the mounting boss, starts at the thread root. Parts were assembled at station 4. Suspect over-torque.",Bug,2026-12-02 09:15
+Housing crack on PN-4471-B after assembly,"Line audit found 3 housings PN-4471-B cracked at the boss after torque at station 4. Torque program was changed during the night shift changeover.",Bug,2026-09-14 14:02
+Over-torque alarm ignored at station 4,"Station 4 nutrunner logged 22 over-torque alarms on PN-4471-B. Operator acknowledged and continued. No containment.",Bug,2026-06-03 07:40
+Boss crack PN-4471-A field return,"Field return from dealer: PN-4471-A housing cracked at boss. Older revision. Root cause recorded as wrong torque program after changeover.",Bug,2025-11-20 11:10
+Paint blistering on cover panel after salt spray,"Salt spray test at 240h shows blistering on cover panel CV-2201. Pre-treatment bath conductivity out of range.",Bug,2026-10-05 16:30
+Porosity in weld seam on bracket BR-881,"X-ray found porosity in MIG weld seam on bracket BR-881, robot cell 2. Shielding gas flow low.",Bug,2026-11-11 10:00
+Weld porosity BR-881 robot cell 2,"Second porosity finding on BR-881 from robot cell 2. Gas nozzle spatter build-up.",Bug,2026-08-22 13:45
+Label misprint on shipping carton,"Carton labels for order 55102 printed with wrong revision letter. Template not updated after ECN.",Bug,2026-07-30 09:00
+Burr on machined shaft SH-310,"Burr on keyway edge of shaft SH-310 causing seal damage at customer. Deburr step skipped on second shift.",Bug,2026-10-28 15:20
+Seal leak on pump assembly due to shaft burr,"Pump assemblies leaking at the shaft seal. Seal lip cut by burr on shaft SH-310 keyway.",Bug,2026-11-25 08:30
+Dimensional nonconformance bore diameter HB-12,"Bore diameter on HB-12 measured 0.03 mm oversize on 40 parts. Tool wear compensation not applied.",Bug,2026-09-02 12:00
+Missing torque mark on PN-4471-B fasteners,"Audit: torque stripe missing on 6 assemblies PN-4471-B at station 4. Torque verification not evidenced.",Bug,2026-11-29 17:05

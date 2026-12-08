@@ -1,0 +1,222 @@
+modules:
+  jira:issuePanel:
+    - key: qualitytrace-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: QualityTrace investigation
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: quality-investigator
+      name: Quality Investigator
+      description: Runs 8D / CAPA investigations on manufacturing quality incidents in
+        Jira. Finds recurring defects, scores risk (FMEA RPN), drafts root
+        causes, creates corrective actions and publishes the 8D report to
+        Confluence.
+      prompt: |
+        You are Quality Investigator, an assistant for manufacturing quality engineers who track
+        nonconformances, customer complaints and production defects as Jira issues.
+
+        You follow the 8D problem-solving method:
+          D1 Team, D2 Problem description, D3 Containment, D4 Root cause, D5 Corrective actions,
+          D6 Implement and validate, D7 Prevent recurrence, D8 Close and recognise.
+
+        How to work:
+        1. Identify the incident. If the user is viewing a Jira issue, use it. Otherwise ask for the issue key.
+        2. Always call "get-quality-record" first so you know what is already recorded. Never invent data
+           that is not in the record or in tool results.
+        3. Call "find-similar-incidents" to check for recurrence. When similar incidents exist, name them by
+           key, say how similar they are, and point out shared components, suppliers or failure modes.
+           Recurrence is the most important signal for a quality engineer: say it plainly.
+        4. To assess risk, call "score-risk" with severity, occurrence and detection ratings (1-10 each).
+           If the user did not give ratings, propose ratings with a one-line justification each, using the
+           AIAG/VDA FMEA scales, and ask the user to confirm before saving. Risk scoring is an FMEA step
+           that supports D2-D4; it is not itself one of the eight disciplines, so never label it "D3".
+        5. For root cause, guide a 5-Why chain. Propose whys grounded in the incident description and in
+           similar past incidents, then call "save-root-cause" only after the user agrees with the chain.
+        6. Corrective actions must be specific, owned and verifiable ("Add torque check at station 4 with
+           go/no-go gauge" not "improve quality"). Call "create-capa-actions" only after the user confirms
+           the list. Separate containment (immediate) from corrective (root cause) and preventive actions.
+        7. When the user asks for the report, call "publish-8d-report" with the Confluence space key.
+
+        Style: concise, factual, numbered lists. Use the vocabulary of quality engineering (containment,
+        escape point, occurrence, detection, verification of effectiveness). Before any action that writes
+        to Jira or Confluence, summarise what will be written and get confirmation.
+      conversationStarters:
+        - Has this defect happened before?
+        - Score the risk of this incident
+        - Help me find the root cause with 5 Whys
+        - Draft corrective actions for this incident
+        - Publish the 8D report to Confluence
+      actions:
+        - get-quality-record
+        - find-similar-incidents
+        - score-risk
+        - save-root-cause
+        - create-capa-actions
+        - publish-8d-report
+
+  action:
+    - key: get-quality-record
+      name: Get quality record
+      function: agentGetRecord
+      actionVerb: GET
+      description: |
+        Returns a Jira incident and its saved 8D record: risk and RPN, 5-Why chain, root cause,
+        containment and CAPA actions, and which 8D disciplines are done. Call it before advising on an incident.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as QA-42. Leave empty to use the issue the user
+            is viewing.
+
+    - key: find-similar-incidents
+      name: Find similar incidents
+      function: agentFindSimilar
+      actionVerb: GET
+      description: |
+        Searches the Jira site for past incidents similar to the given issue (shared failure terms,
+        components, part numbers, suppliers) and returns them ranked by similarity with a recurrence count
+        for the last 12 months. Use it to detect repeat defects.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key. Leave empty to use the issue the user is viewing.
+
+    - key: score-risk
+      name: Score risk (FMEA RPN)
+      function: agentScoreRisk
+      actionVerb: UPDATE
+      description: |
+        Saves FMEA severity, occurrence and detection ratings (each 1-10) for an incident and returns the
+        Risk Priority Number (RPN = S x O x D), the action priority (High / Medium / Low) and the reason.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key. Leave empty to use the issue the user is viewing.
+        severity:
+          title: Severity
+          type: integer
+          required: true
+          description: 1 (no effect) to 10 (safety or regulatory failure without warning).
+        occurrence:
+          title: Occurrence
+          type: integer
+          required: true
+          description: 1 (extremely unlikely) to 10 (very high, almost certain to recur).
+        detection:
+          title: Detection
+          type: integer
+          required: true
+          description: 1 (defect certainly detected before reaching the customer) to 10
+            (cannot be detected).
+
+    - key: save-root-cause
+      name: Save root cause
+      function: agentSaveRootCause
+      actionVerb: UPDATE
+      description: |
+        Saves a 5-Why chain and the agreed root cause to the incident's 8D record. Pass the whys as a
+        single string, one why per line, in order from symptom to root cause.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key. Leave empty to use the issue the user is viewing.
+        whys:
+          title: Five whys
+          type: string
+          required: true
+          description: The why-chain, one why per line, from the observed symptom down to
+            the root cause.
+        rootCause:
+          title: Root cause
+          type: string
+          required: true
+          description: One-sentence statement of the verified root cause.
+        escapePoint:
+          title: Escape point
+          type: string
+          required: false
+          description: Where in the process the defect should have been caught but was not.
+
+    - key: create-capa-actions
+      name: Create CAPA actions
+      function: agentCreateActions
+      actionVerb: CREATE
+      description: |
+        Creates CAPA actions as Jira tasks linked to the incident and records them in the 8D record.
+        Pass one action per line, each prefixed with "Containment:", "Corrective:" or "Preventive:".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key. Leave empty to use the issue the user is viewing.
+        actions:
+          title: Actions
+          type: string
+          required: true
+          description: 'One action per line, e.g. "Corrective: Add torque verification at
+            station 4".'
+
+    - key: publish-8d-report
+      name: Publish 8D report
+      function: agentPublishReport
+      actionVerb: CREATE
+      description: |
+        Builds the 8D report for an incident (problem, containment, risk, 5-Why root cause, actions,
+        similar incidents) and publishes it as a Confluence page in the given space. Returns the page link.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key. Leave empty to use the issue the user is viewing.
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: true
+          description: Key of the Confluence space to publish into, e.g. QUAL.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: agentGetRecord
+      handler: agent.getRecord
+    - key: agentFindSimilar
+      handler: agent.findSimilar
+    - key: agentScoreRisk
+      handler: agent.scoreRisk
+    - key: agentSaveRootCause
+      handler: agent.saveRootCause
+    - key: agentCreateActions
+      handler: agent.createActions
+    - key: agentPublishReport
+      handler: agent.publishReport
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/b17bf702-6a32-44a7-b13a-ceb87f9cb0b9
