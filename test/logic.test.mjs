@@ -201,7 +201,8 @@ test('buildReportHtml escapes user content and includes all 8 disciplines', () =
   assert.ok(html.includes('Line &amp; 2'));
   assert.ok(html.includes('Torque &quot;program&quot; wrong'));
   assert.ok(html.includes('61%'));
-  assert.ok(html.includes('(QA-9)'));
+  assert.ok(html.includes('(<a href="/browse/QA-9">QA-9</a>)'), 'action task keys link to Jira');
+  assert.ok(html.includes('<a href="/browse/QA-0">QA-0</a>'), 'similar incidents link to Jira');
   for (const d of ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8']) assert.ok(html.includes(`<h2>${d} `), d);
   assert.equal(escapeHtml(`<a href="x">'`), '&lt;a href=&quot;x&quot;&gt;&#39;');
 });

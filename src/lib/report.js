@@ -40,9 +40,12 @@ export function buildReportHtml(issue, record, similar = [], { generatedAt = new
   const status = disciplineStatus(r, { hasDescription: !!(issue.description && issue.description.trim()) });
   const out = [];
 
-  const issueRef = issue.url
-    ? `<a href="${escapeHtml(issue.url)}">${escapeHtml(issue.key)}</a>`
-    : escapeHtml(issue.key);
+  // Confluence and Jira share the site's host, so a root-relative /browse link works without the site URL.
+  const jiraLink = (key, url) =>
+    /^[A-Z][A-Z0-9_]+-\d+$/.test(key || '')
+      ? `<a href="${escapeHtml(url || `/browse/${key}`)}">${escapeHtml(key)}</a>`
+      : escapeHtml(key || '');
+  const issueRef = jiraLink(issue.key, issue.url);
   out.push(
     `<p>Incident ${issueRef} &middot; Status: ${escapeHtml(issue.status || 'Unknown')} &middot; ` +
       `8D progress: ${status.completed}/${status.total} &middot; Generated ${escapeHtml(generatedAt.slice(0, 10))} by QualityTrace</p>`,
@@ -77,7 +80,7 @@ export function buildReportHtml(issue, record, similar = [], { generatedAt = new
     out.push('<table><tbody><tr><th>Issue</th><th>Summary</th><th>Similarity</th><th>Created</th></tr>');
     for (const s of similar) {
       out.push(
-        `<tr><td>${escapeHtml(s.key)}</td><td>${escapeHtml(s.summary || '')}</td>` +
+        `<tr><td>${jiraLink(s.key, s.url)}</td><td>${escapeHtml(s.summary || '')}</td>` +
           `<td>${Math.round(s.score * 100)}%</td><td>${escapeHtml((s.created || '').slice(0, 10))}</td></tr>`,
       );
     }
@@ -89,7 +92,7 @@ export function buildReportHtml(issue, record, similar = [], { generatedAt = new
   const actionsOf = (type) => r.actions.filter((a) => a.type === type);
   const actionList = (list) =>
     list.length
-      ? `<ul>${list.map((a) => `<li>${escapeHtml(a.text)}${a.issueKey ? ` (${escapeHtml(a.issueKey)})` : ''}</li>`).join('')}</ul>`
+      ? `<ul>${list.map((a) => `<li>${escapeHtml(a.text)}${a.issueKey ? ` (${jiraLink(a.issueKey)})` : ''}</li>`).join('')}</ul>`
       : '';
 
   out.push('<h2>D3 Containment</h2>', r.containment ? p(r.containment) : '', actionList(actionsOf('containment')));

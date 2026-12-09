@@ -17,7 +17,8 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
 - [x] App deployed to production (v2.0.0) and distribution set to "Sharing with anyone"
 - [ ] Installation link tried on a second, clean site
 - [x] Demo data imported. Agent tested end to end on the demo site (all six actions)
-- [ ] Video under 5 minutes, public on YouTube, no copyrighted music
+- [x] Video under 5 minutes (3:34, narrated and captioned, no music): `video/QualityTrace-demo.mp4`, rebuilt by `video/tts.ps1` + `video/build.py`
+- [ ] Video uploaded to YouTube as Public or Unlisted, link pasted into Devpost
 - [ ] Devpost text below filled in, with installation link and testing instructions
 - [ ] "How it meets the technology requirement" paragraph filled in
 - [ ] Category + bonus selected, with the bonus write-up
