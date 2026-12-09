@@ -29,7 +29,7 @@ NAVY, NAVY2 = (9, 22, 40), (16, 46, 76)
 WHITE, MUTED, DIM = (255, 255, 255), (184, 199, 217), (110, 130, 155)
 AMBER, BLUE, GREEN = (255, 176, 32), (76, 154, 255), (54, 179, 126)
 CHAPTERS = ["Detect", "Investigate", "Act", "Report"]
-SPEAKERS = {"M": ("Maya", (255, 140, 150)), "S": ("Sam", (120, 190, 255))}
+SPEAKERS = {"M": ("M", (255, 140, 150)), "S": ("S", (120, 190, 255))}   # initials only in captions
 
 LEAD, TAIL = 0.25, 0.4          # silence before / after each narration line
 CHAPTER_DUR = 1.45
@@ -434,7 +434,7 @@ class Renderer:
         # the cast
         c2 = ease_out((lt - 2.2) / 0.5)
         if c2 > 0:
-            cast = [("Maya", "quality lead", SPEAKERS["M"][1]), ("Sam", "quality engineer", SPEAKERS["S"][1])]
+            cast = [(SPEAKERS["M"][0], "quality lead", SPEAKERS["M"][1]), (SPEAKERS["S"][0], "quality engineer", SPEAKERS["S"][1])]
             parts = [(f"{n} ", F(18, "semibold"), col) for n, _, col in cast[:1]] + [(f"· {cast[0][1]}      ", F(18), MUTED)] + \
                     [(f"{cast[1][0]} ", F(18, "semibold"), cast[1][2]), (f"· {cast[1][1]}", F(18), MUTED)]
             x = (W - sum(f.getlength(s) for s, f, _ in parts)) / 2
@@ -500,38 +500,72 @@ class Renderer:
 # ---------- audio ----------
 
 def music_bed(n):
-    """An original, quiet ambient pad with a soft arpeggio (C - G - Am - F, 4 s per chord)."""
-    t = np.arange(n) / SR
-    chords = [[261.63, 329.63, 392.00, 493.88], [196.00, 293.66, 392.00, 493.88],
-              [220.00, 261.63, 329.63, 440.00], [174.61, 261.63, 349.23, 440.00]]
-    bar = 4.0
+    """An original, generated lo-fi groove at 96 BPM: soft kick, clap and hats, a plucked bass,
+    a warm pad and a light bell melody over C - G - Am - F (one chord per bar)."""
+    rng = np.random.default_rng(7)
+    beat = 60 / 96
+    bar = 4 * beat
     left, right = np.zeros(n, np.float32), np.zeros(n, np.float32)
-    for b in range(int(math.ceil(n / SR / bar)) + 1):
-        ch = chords[b % 4]
-        a, z = max(0, int((b * bar - 0.8) * SR)), min(n, int(((b + 1) * bar + 0.8) * SR))
-        if a >= z:
-            continue
-        tt = t[a:z] - b * bar
-        env = (np.clip((tt + 0.8) / 1.2, 0, 1) * np.clip((bar + 0.8 - tt) / 1.2, 0, 1)).astype(np.float32)
-        for f in ch:
-            for det, out in ((0.997, left), (1.003, right)):
-                ph = 2 * np.pi * f * det * t[a:z]
-                out[a:z] += (np.sin(ph) + 0.2 * np.sin(2 * ph)).astype(np.float32) * env * 0.045
-        bass = (np.sin(2 * np.pi * ch[0] / 2 * t[a:z]) * 0.06).astype(np.float32) * env
-        left[a:z] += bass
-        right[a:z] += bass
-        for k in range(8):
-            ns = int((b * bar + k * bar / 8) * SR)
-            if ns >= n:
-                break
-            f = ch[[0, 1, 2, 3, 2, 1, 2, 3][k]] * 2
-            ln = min(int(0.9 * SR), n - ns)
-            tn = np.arange(ln) / SR
-            note = (np.sin(2 * np.pi * f * tn) * np.exp(-tn * 5.5) * np.clip(tn / 0.01, 0, 1) * 0.03).astype(np.float32)
-            pan = 0.35 + 0.3 * (k % 2)
-            left[ns:ns + ln] += note * (1 - pan)
-            right[ns:ns + ln] += note * pan
-    return np.stack([left, right], 1)
+
+    def place(sig, at, pan=0.5, amp=1.0):
+        s = int(at * SR)
+        if s >= n:
+            return
+        sig = sig[: n - s] * amp
+        left[s:s + len(sig)] += sig * (1 - pan) * 2 ** 0.5
+        right[s:s + len(sig)] += sig * pan * 2 ** 0.5
+
+    def tone(f, dur, decay, harm=0.25, attack=0.005):
+        tt = np.arange(int(dur * SR)) / SR
+        ph = 2 * np.pi * f * tt
+        env = np.clip(tt / attack, 0, 1) * np.exp(-tt * decay)
+        return ((np.sin(ph) + harm * np.sin(2 * ph) + 0.4 * harm * np.sin(3 * ph)) * env).astype(np.float32)
+
+    # one-shot drums
+    tk = np.arange(int(0.35 * SR)) / SR
+    kick = (np.sin(2 * np.pi * (45 * tk + (110 - 45) / 30 * (1 - np.exp(-30 * tk)))) * np.exp(-tk * 9)).astype(np.float32)
+    noise = rng.standard_normal(int(0.25 * SR)).astype(np.float32)
+    tn = np.arange(len(noise)) / SR
+    body = np.convolve(noise, np.ones(6, np.float32) / 6, mode="same")
+    clap = (body * np.exp(-tn * 22) + 0.5 * np.sin(2 * np.pi * 190 * tn) * np.exp(-tn * 30)).astype(np.float32)
+    hat = (np.diff(noise, prepend=0)[: int(0.06 * SR)] * np.exp(-tn[: int(0.06 * SR)] * 70)).astype(np.float32)
+
+    chords = [[261.63, 329.63, 392.00, 493.88], [196.00, 246.94, 293.66, 392.00],
+              [220.00, 261.63, 329.63, 440.00], [174.61, 220.00, 261.63, 349.23]]
+    melody = [[(0, 2), (3, 1), (4, 0), (6, 1)], [(0, 3), (2, 2), (5, 1)],
+              [(0, 2), (3, 3), (4, 2), (6, 0)], [(1, 1), (3, 2), (6, 3)]]
+    bass_rhythm = [(0, 1.0), (1.5, 0.6), (2, 0.85), (3, 0.6), (3.5, 0.7)]
+    bars = int(math.ceil(n / SR / bar)) + 1
+    for b in range(bars):
+        t0, ch = b * bar, chords[b % 4]
+        drums = b >= 2                                   # two bars of pad and bells before the beat drops
+        # pad: slow-swelling chord, slightly detuned left/right
+        a, z = max(0, int((t0 - 0.3) * SR)), min(n, int((t0 + bar + 0.6) * SR))
+        if a < z:
+            tt = np.arange(a, z) / SR - t0
+            env = (np.clip((tt + 0.3) / 0.9, 0, 1) * np.clip((bar + 0.6 - tt) / 0.9, 0, 1)).astype(np.float32)
+            for f in ch[:3]:
+                for det, out in ((0.996, left), (1.004, right)):
+                    out[a:z] += (np.sin(2 * np.pi * f * det * tt) * env * 0.05).astype(np.float32)
+        # bass
+        for pos, amp in bass_rhythm:
+            place(tone(ch[0] / 2, beat * 0.9, 5.0, harm=0.5, attack=0.004), t0 + pos * beat, 0.5, 0.32 * amp)
+        # drums
+        if drums:
+            for k in range(4):
+                if k in (0, 2):
+                    place(kick, t0 + k * beat, 0.5, 0.55)
+                else:
+                    place(clap, t0 + k * beat, 0.5, 0.14)
+            for k in range(8):
+                swing = 0.04 if k % 2 else 0.0
+                place(hat, t0 + k * beat / 2 + swing, 0.65, 0.05 if k % 2 else 0.03)
+        # bell melody, resting every fourth phrase so it doesn't get repetitive
+        if b % 16 < 12:
+            for slot, idx in melody[b % 4]:
+                place(tone(ch[idx] * 2, 1.2, 4.0, harm=0.12, attack=0.003), t0 + slot * beat / 2, 0.35 + 0.3 * (slot % 2), 0.09)
+    bed = np.stack([left, right], 1)
+    return bed * (0.08 / max(1e-6, float(np.sqrt(np.mean(bed ** 2)))))   # fixed loudness, about -22 dBFS RMS
 
 
 def build_audio(scenes, total, music=True):
@@ -551,7 +585,7 @@ def build_audio(scenes, total, music=True):
         talking = (np.abs(voice) > 0.01).astype(np.float32)
         k = int(0.4 * SR)
         env = np.clip(np.convolve(talking, np.ones(k, np.float32) / k, mode="same") * 4, 0, 1)
-        gain = 0.6 - 0.38 * env
+        gain = 0.55 - 0.3 * env           # audible between lines, tucked well under speech
         idx = np.arange(n)
         ramp = np.clip(idx / (1.5 * SR), 0, 1) * np.clip((n - idx) / (3 * SR), 0, 1)
         mix += bed * (gain * ramp)[:, None]

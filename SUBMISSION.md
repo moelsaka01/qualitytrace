@@ -19,8 +19,8 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
       (Jira needed one retry because the site was minutes old); the panel works in production and found
       the similar incident. The agent could not be tried there because Rovo was not active on that new site.
 - [x] Demo data imported. Agent tested end to end on the demo site (all six actions)
-- [x] Video under 5 minutes (2:04, captioned, original generated music, no copyrighted material).
-      Two-voice dialogue (Maya, quality lead; Sam, quality engineer) by Kokoro (open-source neural TTS,
+- [x] Video under 5 minutes (2:04, captioned, original generated lo-fi music bed, no copyrighted material).
+      Two-voice dialogue (M, quality lead; S, quality engineer; captions show initials only) by Kokoro (open-source neural TTS,
       Apache 2.0, voices af_heart and am_michael, run locally):
       `video/tts_kokoro.py` then `video/build.py` -> `video/QualityTrace-demo.mp4`
 - [ ] Video uploaded to YouTube as Public or Unlisted, link pasted into Devpost
@@ -29,7 +29,7 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
 - [ ] Category + bonus selected, with the bonus write-up
 - [x] Repo is public, with README and PRIVACY.md
 
-## Video outline (2:04, Maya and Sam in dialogue)
+## Video outline (2:04, two voices in dialogue)
 
 1. **0:00-0:15 Hook.** "Same crack. Same part number." "The fourth time this year?" Then "What if
    Jira noticed first?" and the title card.
