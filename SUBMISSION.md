@@ -7,6 +7,7 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
 
 ## Links
 
+- Demo video (2:04): https://youtu.be/hbOmOkXwXm0
 - Source: https://github.com/moelsaka01/qualitytrace
 - Installation link (Jira + Confluence, shared with anyone): see [install-link.txt](install-link.txt)
 - Privacy policy: https://github.com/moelsaka01/qualitytrace/blob/main/PRIVACY.md
@@ -23,7 +24,8 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
       Two-voice dialogue (M, quality lead; S, quality engineer; captions show initials only) by Kokoro (open-source neural TTS,
       Apache 2.0, voices af_heart and am_michael, run locally):
       `video/tts_kokoro.py` then `video/build.py` -> `video/QualityTrace-demo.mp4`
-- [ ] Video uploaded to YouTube as Public or Unlisted, link pasted into Devpost
+- [x] Video uploaded to YouTube (https://youtu.be/hbOmOkXwXm0), thumbnail and description from `video/youtube.md`
+- [ ] Video link pasted into Devpost
 - [ ] Devpost text below filled in, with installation link and testing instructions
 - [ ] "How it meets the technology requirement" paragraph filled in
 - [ ] Category + bonus selected, with the bonus write-up

@@ -2,6 +2,8 @@
 
 **8D / CAPA investigations for manufacturing quality teams, inside Jira, with a Rovo agent.**
 
+▶ **Watch the 2-minute demo:** https://youtu.be/hbOmOkXwXm0
+
 Quality engineers track nonconformances, customer complaints and production defects in Jira, but the
 investigation itself (risk scoring, 5 Whys, corrective actions, the 8D report the customer asks for)
 lives in spreadsheets and Word templates. The most expensive failure in quality is the **repeat
