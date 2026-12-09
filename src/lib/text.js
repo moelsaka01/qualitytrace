@@ -77,6 +77,30 @@ export function tokenize(text, { stemming = true } = {}) {
   return out;
 }
 
+/**
+ * Map each token of `text` (as `tokenize` produces it) to a readable form for display:
+ * identifiers as written, upper-cased ("pn4471b" -> "PN-4471-B"), stems as the first full
+ * word they came from ("hous" -> "housing").
+ */
+export function displayForms(text) {
+  const forms = new Map();
+  const raw = String(text ?? '').match(/[A-Za-z0-9][A-Za-z0-9\-_/.]*[A-Za-z0-9]|[A-Za-z0-9]/g) || [];
+  for (const original of raw) {
+    const piece = original.toLowerCase();
+    if (/\d/.test(piece) && /[a-z]/.test(piece)) {
+      const token = piece.replace(/[^a-z0-9]/g, '');
+      if (!forms.has(token)) forms.set(token, original.toUpperCase());
+      continue;
+    }
+    for (const word of piece.split(/[\-_/.]+/)) {
+      if (!word) continue;
+      const token = stem(word);
+      if (!forms.has(token)) forms.set(token, word);
+    }
+  }
+  return forms;
+}
+
 /** True for tokens that look like identifiers (part numbers, lot codes, drawing numbers). */
 export function isIdentifier(token) {
   return /\d/.test(token);

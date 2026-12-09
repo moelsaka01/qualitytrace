@@ -2,7 +2,7 @@
 // TF-IDF cosine similarity over the candidate set, plus a bonus for shared identifiers
 // (part numbers, lot codes), because a shared part number is strong evidence of recurrence.
 
-import { tokenize, isIdentifier } from './text.js';
+import { tokenize, isIdentifier, displayForms } from './text.js';
 
 const IDENTIFIER_BONUS = 0.15; // per shared identifier, capped below
 const MAX_IDENTIFIER_BONUS = 0.3;
@@ -54,6 +54,8 @@ export function rankSimilar(queryText, candidates, { minScore = 0.12, limit = 10
   const sharedQueryTf = new Map([...queryTf].filter(([term]) => df.get(term) > 1));
   const q = vectorize(sharedQueryTf, idf);
   if (q.norm === 0) return [];
+  const forms = displayForms(queryText);
+  const show = (term) => forms.get(term) || term;
 
   const results = [];
   for (const doc of docs) {
@@ -80,8 +82,8 @@ export function rankSimilar(queryText, candidates, { minScore = 0.12, limit = 10
       sharedTerms: shared
         .sort((a, b) => b.weight - a.weight)
         .slice(0, 5)
-        .map((s) => s.term),
-      sharedIdentifiers,
+        .map((s) => show(s.term)),
+      sharedIdentifiers: sharedIdentifiers.map(show),
     });
   }
   return results.sort((a, b) => b.score - a.score).slice(0, limit);

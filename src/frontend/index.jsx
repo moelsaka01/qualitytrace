@@ -171,7 +171,10 @@ function RiskTab({ record, suggestedOccurrence, onSaved, notify }) {
 }
 
 function RootCauseTab({ record, onSaved, notify }) {
-  const [whys, setWhys] = useState(() => Array.from({ length: 5 }, (_, i) => record.whys[i] || ''));
+  // At least five rows; more when the agent saved a longer chain, so saving here never drops whys.
+  const [whys, setWhys] = useState(() =>
+    Array.from({ length: Math.max(5, record.whys.length) }, (_, i) => record.whys[i] || ''),
+  );
   const [rootCause, setRootCause] = useState(record.rootCause);
   const [escapePoint, setEscapePoint] = useState(record.escapePoint);
   const [saving, setSaving] = useState(false);

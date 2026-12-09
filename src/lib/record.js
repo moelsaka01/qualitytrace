@@ -97,14 +97,24 @@ export function splitLines(text) {
     .filter(Boolean);
 }
 
+// A chain sent as one paragraph ("Why A? Because B. Why C? Because D.") is split before each
+// "Why" that follows the end of a sentence, so each question stays with its answer.
+const INLINE_WHY = /(?<=[.!?])\s+(?=why\b)/i;
+
 export function parseWhys(text) {
-  return splitLines(text).slice(0, MAX_WHYS);
+  return splitLines(String(text ?? '').split(INLINE_WHY).join('\n')).slice(0, MAX_WHYS);
 }
+
+const ACTION_TYPE_WORDS = 'containment|corrective|preventive|preventative|immediate|permanent';
+const ACTION_PREFIX = new RegExp(`^(${ACTION_TYPE_WORDS})\\s*(?:action)?\\s*[:\\-–]\\s*(.+)$`, 'i');
+// Actions sent on one line ("Containment: X. Corrective: Y.") are split before each typed prefix
+// that follows the end of a sentence.
+const INLINE_ACTION = new RegExp(`(?<=[.;!?])\\s+(?=(?:${ACTION_TYPE_WORDS})\\s*(?:action)?\\s*:)`, 'i');
 
 /** Parse "Corrective: do X" lines into typed actions. Lines without a prefix are corrective. */
 export function parseActions(text) {
-  return splitLines(text).map((line) => {
-    const m = line.match(/^(containment|corrective|preventive|preventative|immediate|permanent)\s*(?:action)?\s*[:\-–]\s*(.+)$/i);
+  return splitLines(String(text ?? '').split(INLINE_ACTION).join('\n')).map((line) => {
+    const m = line.match(ACTION_PREFIX);
     if (!m) return { type: 'corrective', text: line };
     const word = m[1].toLowerCase();
     const type =

@@ -75,7 +75,10 @@ test('rankSimilar ranks the true repeat above unrelated incidents', () => {
   ];
   const ranked = rankSimilar(query, candidates);
   assert.equal(ranked[0].key, 'QA-10');
-  assert.ok(ranked[0].sharedIdentifiers.includes('pn4471b'));
+  // Shown as written, not as internal tokens or stems.
+  assert.deepEqual(ranked[0].sharedIdentifiers, ['PN-4471-B']);
+  assert.ok(ranked[0].sharedTerms.includes('housing'), ranked[0].sharedTerms.join());
+  assert.ok(!ranked[0].sharedTerms.some((t) => t === 'hous' || t === 'pn4471b'));
   assert.ok(!ranked.find((r) => r.key === 'QA-11'), 'unrelated paint issue should be filtered out');
   const now = new Date('2026-12-08T00:00:00Z').getTime();
   assert.equal(countRecent(ranked, { now }), ranked.filter((r) => r.key !== 'QA-12').length);
@@ -145,6 +148,27 @@ test('parseWhys and parseActions accept bullets, numbering and type prefixes', (
     { type: 'preventive', text: 'Add poka-yoke' },
     { type: 'corrective', text: 'Train operators' },
   ]);
+});
+
+test('parseWhys and parseActions split chains and action lists sent as one paragraph', () => {
+  assert.deepEqual(
+    parseWhys('Why is it cracked? Boss over-stressed. Why over-stressed? Over-torque at station 4. Why not stopped? Alarm can be ignored.'),
+    ['Why is it cracked? Boss over-stressed.', 'Why over-stressed? Over-torque at station 4.', 'Why not stopped? Alarm can be ignored.'],
+  );
+  assert.deepEqual(
+    parseActions('Containment: Sort lot 2291. Corrective: Add a PLC interlock at station 4. Preventive action: Update the PFMEA.'),
+    [
+      { type: 'containment', text: 'Sort lot 2291.' },
+      { type: 'corrective', text: 'Add a PLC interlock at station 4.' },
+      { type: 'preventive', text: 'Update the PFMEA.' },
+    ],
+  );
+  // A type word inside a sentence is not a new action.
+  assert.deepEqual(parseActions('Corrective: make the corrective torque check mandatory.'), [
+    { type: 'corrective', text: 'make the corrective torque check mandatory.' },
+  ]);
+  // Plain sentences that merely contain "why" stay together.
+  assert.deepEqual(parseWhys('Operators did not know why the alarm fired'), ['Operators did not know why the alarm fired']);
 });
 
 test('normalizeRecord drops junk and disciplineStatus tracks 8D progress', () => {
