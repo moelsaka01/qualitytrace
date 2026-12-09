@@ -32,11 +32,14 @@ CHAPTERS = ["Detect", "Investigate", "Act", "Report"]
 
 LEAD, TAIL = 0.3, 0.55          # silence before / after each narration line
 CHAPTER_DUR = 1.9
+MIN_SHOT, MIN_SHOT_ASK = 5.0, 5.8   # seconds on screen at least
+VOICE_RMS = 0.11                    # target loudness of speech (about -19 dBFS)
 ZOOM_START, ZOOM_END, ZMAX = 0.25, 1.45, 2.1
 
 CAPTION_FIXES = [
     ("Quality Trace", "QualityTrace"), ("eight D", "8D"), ("Eight D", "8D"), ("F M E A", "FMEA"),
-    ("R P N two hundred and forty", "RPN 240"), ("P N 4471 B", "PN-4471-B"), ("five why", "5-Why"),
+    ("R P N two hundred and forty", "RPN 240"), ("P N 4471 B", "PN-4471-B"), ("P N forty-four seventy-one B", "PN-4471-B"),
+    ("lot twenty-three oh seven", "lot 2307"), ("five why", "5-Why"),
     ("poka yoke", "poka-yoke"), ("over torque", "over-torque"), ("signed in", "signed-in"),
     ("Severity eight, occurrence six, detection five", "Severity 8, occurrence 6, detection 5"),
     ("five of eight", "5 of 8"), ("station four", "station 4"), ("nine cracked", "9 cracked"),
@@ -164,6 +167,8 @@ def build_timeline(segments):
             dur = CHAPTER_DUR
         else:
             dur = LEAD + len(speech) / SR + TAIL + (0.8 if kind in ("title", "end") else 0)
+            if kind == "shot":   # leave time to read the spotlight and callout
+                dur = max(dur, MIN_SHOT_ASK if seg.get("ask") else MIN_SHOT)
         sc = dict(seg, kind=kind, start=t, dur=dur, chapter=chapter, speech=speech)
         if kind == "chapter":
             step = 0
@@ -511,7 +516,10 @@ def build_audio(scenes, total, music=True):
             s = int((sc["start"] + LEAD) * SR)
             seg = sc["speech"][: n - s]
             voice[s:s + len(seg)] += seg
-    mix = np.stack([voice, voice], 1) * 0.9
+    speaking = np.abs(voice) > 0.01
+    if speaking.any():
+        voice *= VOICE_RMS / np.sqrt(np.mean(voice[speaking] ** 2))
+    mix = np.stack([voice, voice], 1)
     if music:
         bed = music_bed(n)
         talking = (np.abs(voice) > 0.01).astype(np.float32)
@@ -521,9 +529,7 @@ def build_audio(scenes, total, music=True):
         idx = np.arange(n)
         ramp = np.clip(idx / (1.5 * SR), 0, 1) * np.clip((n - idx) / (3 * SR), 0, 1)
         mix += bed * (gain * ramp)[:, None]
-    peak = np.abs(mix).max()
-    if peak > 0.98:
-        mix *= 0.98 / peak
+    mix = np.tanh(mix * 1.1) / 1.1 * 0.97     # soft-clip the rare peaks instead of hard clipping
     out = BUILD / "mix.wav"
     with wave.open(str(out), "wb") as w:
         w.setnchannels(2)
@@ -548,7 +554,8 @@ def main():
     out = HERE / "QualityTrace-demo.mp4"
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-i", str(audio), "-c:v", "libx264", "-preset", "medium",
-                           "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                           "-crf", "18", "-pix_fmt", "yuv420p",
+                           "-af", "volume=3.5dB,alimiter=limit=0.85:level=false", "-c:a", "aac", "-b:a", "192k", "-shortest",
                            "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     frames = int(total * FPS)
     for f in range(frames):

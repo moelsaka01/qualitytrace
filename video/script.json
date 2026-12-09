@@ -7,7 +7,7 @@
   {"kind": "chapter", "n": 1, "name": "Detect", "line": "Spot the repeat before anyone investigates"},
   {"img": "7wbzse", "from": "full", "focus": [0.0, 0.08, 0.62, 0.52], "hl": [0.02, 0.15, 0.6, 0.49],
    "tag": "A customer reject lands in Jira", "sub": "9 cracked housings, lot 2307",
-   "say": "A customer rejects nine cracked housings, part P N 4471 B, from lot 2307."},
+   "say": "A customer rejects nine cracked housings, part P N forty-four seventy-one B, from lot twenty-three oh seven."},
   {"img": "owiyrg", "from": "full", "focus": [0.0, 0.3, 0.62, 0.92], "hl": [0.025, 0.375, 0.6, 0.49],
    "tag": "4 repeats in 12 months", "sub": "Found automatically and ranked by similarity",
    "say": "Open the Quality Trace panel. Before anyone digs in, it has already searched the history: four similar incidents in the last twelve months, ranked, with the shared part number and failure terms."},

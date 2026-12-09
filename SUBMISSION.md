@@ -19,8 +19,9 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
       (Jira needed one retry because the site was minutes old); the panel works in production and found
       the similar incident. The agent could not be tried there because Rovo was not active on that new site.
 - [x] Demo data imported. Agent tested end to end on the demo site (all six actions)
-- [x] Video under 5 minutes (3:05, narrated and captioned, original generated music, no copyrighted
-      material): `video/QualityTrace-demo.mp4`, rebuilt by `video/tts.ps1` + `video/build.py`
+- [x] Video under 5 minutes (3:03, captioned, original generated music, no copyrighted material).
+      Narration by Kokoro (open-source neural TTS, Apache 2.0, voice af_heart, run locally):
+      `video/tts_kokoro.py` then `video/build.py` -> `video/QualityTrace-demo.mp4`
 - [ ] Video uploaded to YouTube as Public or Unlisted, link pasted into Devpost
 - [ ] Devpost text below filled in, with installation link and testing instructions
 - [ ] "How it meets the technology requirement" paragraph filled in
