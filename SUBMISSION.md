@@ -19,7 +19,7 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
       (Jira needed one retry because the site was minutes old); the panel works in production and found
       the similar incident. The agent could not be tried there because Rovo was not active on that new site.
 - [x] Demo data imported. Agent tested end to end on the demo site (all six actions)
-- [x] Video under 5 minutes (3:13, captioned, original generated music, no copyrighted material).
+- [x] Video under 5 minutes (2:04, captioned, original generated music, no copyrighted material).
       Two-voice dialogue (Maya, quality lead; Sam, quality engineer) by Kokoro (open-source neural TTS,
       Apache 2.0, voices af_heart and am_michael, run locally):
       `video/tts_kokoro.py` then `video/build.py` -> `video/QualityTrace-demo.mp4`
@@ -29,17 +29,19 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
 - [ ] Category + bonus selected, with the bonus write-up
 - [x] Repo is public, with README and PRIVACY.md
 
-## Video outline (about 4 minutes)
+## Video outline (2:04, Maya and Sam in dialogue)
 
-1. **0:00-0:30 Problem.** A repeat defect: the same cracked housing, three times this year, each
-   "closed". 8D work lives in spreadsheets, so nobody sees the repeat.
-2. **0:30-1:30 Panel.** Open the new incident. Recurrence tab flags 3 similar incidents with shared
-   part number PN-4471-B. Risk tab: occurrence pre-filled from recurrence, RPN and High priority.
-3. **1:30-2:45 Agent.** In Rovo: "Has this happened before?", then "Help me find the root cause".
-   The agent proposes a why-chain using the earlier incidents and saves it after confirmation.
-   "Create the corrective actions": linked Jira tasks appear.
-4. **2:45-3:30 Report.** "Publish the 8D report to QUAL". Open the Confluence page.
-5. **3:30-4:00 Why it matters.** Who it is for, no admin setup, runs as the user, what comes next.
+1. **0:00-0:15 Hook.** "Same crack. Same part number." "The fourth time this year?" Then "What if
+   Jira noticed first?" and the title card.
+2. **0:15-0:31 Detect.** A new customer reject. The QualityTrace panel has already found 4 similar
+   incidents in 12 months, ranked, with the shared part number.
+3. **0:31-1:12 Investigate.** The Quality Investigator Rovo agent answers "Has this defect happened
+   before?" with evidence, spots the ignored over-torque alarm, scores the risk (RPN 240, High) after
+   a confirmation, and reaches a systemic root cause (missing poka-yoke interlock) that it saves.
+4. **1:12-1:33 Act.** Containment, corrective and preventive actions; one approval creates 3 linked
+   Jira tasks, which never count as repeats. The panel shows 5 of 8 disciplines done.
+5. **1:33-1:51 Report.** One request publishes the full 8D report to Confluence.
+6. **1:51-2:04 Close.** Hours of spreadsheet work in minutes; runs on Atlassian, acts as the user.
 
 ## Devpost text (draft)
 

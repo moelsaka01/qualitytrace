@@ -31,9 +31,9 @@ AMBER, BLUE, GREEN = (255, 176, 32), (76, 154, 255), (54, 179, 126)
 CHAPTERS = ["Detect", "Investigate", "Act", "Report"]
 SPEAKERS = {"M": ("Maya", (255, 140, 150)), "S": ("Sam", (120, 190, 255))}
 
-LEAD, TAIL = 0.3, 0.55          # silence before / after each narration line
-CHAPTER_DUR = 1.9
-MIN_SHOT, MIN_SHOT_ASK = 5.0, 5.8   # seconds on screen at least
+LEAD, TAIL = 0.25, 0.4          # silence before / after each narration line
+CHAPTER_DUR = 1.45
+MIN_SHOT, MIN_SHOT_ASK = 4.4, 5.0   # seconds on screen at least
 VOICE_RMS = 0.11                    # target loudness of speech (about -19 dBFS)
 ZOOM_START, ZOOM_END, ZMAX = 0.25, 1.45, 2.1
 
@@ -44,7 +44,7 @@ CAPTION_FIXES = [
     ("poka yoke", "poka-yoke"), ("over torque", "over-torque"), ("signed in", "signed-in"),
     ("Severity eight, occurrence six, detection five", "Severity 8, occurrence 6, detection 5"),
     ("five of eight", "5 of 8"), ("station four", "station 4"), ("nine cracked", "9 cracked"),
-    ("four similar", "4 similar"), ("Four similar", "4 similar"), ("Five of eight", "5 of 8"),
+    ("four similar", "4 similar"), ("Four similar", "4 similar"), ("Four repeats", "4 repeats"), ("Five of eight", "5 of 8"),
     ("Three Jira", "3 Jira"), ("twelve months", "12 months"), ("Three tasks", "3 tasks"),
 ]
 
@@ -172,6 +172,8 @@ def build_timeline(segments):
             dur = LEAD + len(speech) / SR + TAIL + (0.8 if kind in ("title", "end") else 0)
             if kind == "shot":   # leave time to read the spotlight and callout
                 dur = max(dur, MIN_SHOT_ASK if seg.get("ask") else MIN_SHOT)
+            if kind == "title":  # let the subtitle, badge and cast animate in
+                dur = max(dur, 4.8)
         sc = dict(seg, kind=kind, start=t, dur=dur, chapter=chapter, speech=speech, timings=timings)
         if kind == "chapter":
             step = 0
