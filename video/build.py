@@ -1,5 +1,5 @@
 """Render the QualityTrace demo video: animated cards, camera moves, spotlight, callouts,
-captions, narration (build/NN.wav from tts.ps1) and a generated music bed.
+speaker-tagged captions, a two-voice dialogue (build/NN.wav + NN.json from tts_kokoro.py) and a generated music bed.
 
 Usage: python build.py [--no-music] [--preview 12.5,40,80]
 Screenshots are read from shots/<id>.jpg. Needs Pillow, numpy and ffmpeg on PATH.
@@ -29,6 +29,7 @@ NAVY, NAVY2 = (9, 22, 40), (16, 46, 76)
 WHITE, MUTED, DIM = (255, 255, 255), (184, 199, 217), (110, 130, 155)
 AMBER, BLUE, GREEN = (255, 176, 32), (76, 154, 255), (54, 179, 126)
 CHAPTERS = ["Detect", "Investigate", "Act", "Report"]
+SPEAKERS = {"M": ("Maya", (255, 140, 150)), "S": ("Sam", (120, 190, 255))}
 
 LEAD, TAIL = 0.3, 0.55          # silence before / after each narration line
 CHAPTER_DUR = 1.9
@@ -43,7 +44,8 @@ CAPTION_FIXES = [
     ("poka yoke", "poka-yoke"), ("over torque", "over-torque"), ("signed in", "signed-in"),
     ("Severity eight, occurrence six, detection five", "Severity 8, occurrence 6, detection 5"),
     ("five of eight", "5 of 8"), ("station four", "station 4"), ("nine cracked", "9 cracked"),
-    ("four similar", "4 similar"), ("twelve months", "12 months"), ("Three tasks", "3 tasks"),
+    ("four similar", "4 similar"), ("Four similar", "4 similar"), ("Five of eight", "5 of 8"),
+    ("Three Jira", "3 Jira"), ("twelve months", "12 months"), ("Three tasks", "3 tasks"),
 ]
 
 
@@ -161,7 +163,8 @@ def build_timeline(segments):
     scenes, t, chapter, step = [], 0.0, 0, 0
     for i, seg in enumerate(segments):
         kind = seg.get("kind", "shot")
-        speech = read_wav(BUILD / f"{i:02}.wav") if seg.get("say") else None
+        speech = read_wav(BUILD / f"{i:02}.wav") if seg.get("talk") else None
+        timings = json.loads((BUILD / f"{i:02}.json").read_text(encoding="utf-8")) if speech is not None else []
         if kind == "chapter":
             chapter = seg["n"]
             dur = CHAPTER_DUR
@@ -169,22 +172,24 @@ def build_timeline(segments):
             dur = LEAD + len(speech) / SR + TAIL + (0.8 if kind in ("title", "end") else 0)
             if kind == "shot":   # leave time to read the spotlight and callout
                 dur = max(dur, MIN_SHOT_ASK if seg.get("ask") else MIN_SHOT)
-        sc = dict(seg, kind=kind, start=t, dur=dur, chapter=chapter, speech=speech)
+        sc = dict(seg, kind=kind, start=t, dur=dur, chapter=chapter, speech=speech, timings=timings)
         if kind == "chapter":
             step = 0
         if kind == "shot":
             step += 1
             sc["step"] = step
             sc["image"] = Image.open(SHOTS / f"{seg['img']}.jpg").convert("RGB")
-        if speech is not None and kind in ("shot", "stats"):
-            chunks = caption_chunks(caption(seg["say"]))
-            total = sum(len(c) for c in chunks)
-            s0, speak = t + LEAD, len(speech) / SR
+        if kind in ("shot", "stats", "title", "end"):
+            # one caption per sentence group, timed inside each spoken line, tagged with the speaker
             sc["captions"] = []
-            for c in chunks:
-                s1 = s0 + speak * len(c) / total
-                sc["captions"].append((s0, s1 + 0.15, c))
-                s0 = s1
+            for line in timings:
+                chunks = caption_chunks(caption(line["text"]))
+                total = sum(len(c) for c in chunks)
+                s0, span = t + LEAD + line["start"], line["end"] - line["start"]
+                for c in chunks:
+                    s1 = s0 + span * len(c) / total
+                    sc["captions"].append((s0, s1 + 0.12, c, line["speaker"]))
+                    s0 = s1
         scenes.append(sc)
         t += dur
     for sc in scenes:
@@ -268,13 +273,21 @@ class Renderer:
         d.rectangle([0, 56, int(W * t / self.total), 58], fill=AMBER)
 
     def captions(self, d, sc, t):
-        for s0, s1, text in sc.get("captions", []):
+        for s0, s1, text, speaker in sc.get("captions", []):
             if s0 <= t < s1:
-                a = clamp(min((t - s0) / 0.15, (s1 - t) / 0.15))
-                lines = wrap(text, F(23), 1120)[:2]
+                a = clamp(min((t - s0) / 0.12, (s1 - t) / 0.12))
+                name, col = SPEAKERS[speaker]
+                label = f"{name}  "
+                lw = F(23, "bold").getlength(label)
+                lines = wrap(text, F(23), 1100 - lw)[:2]
                 y = CAP_Y + (0 if len(lines) == 2 else 14)
-                for line in lines:
-                    centered(d, y, line, F(23), fade(WHITE, a))
+                for k, line in enumerate(lines):
+                    width = F(23).getlength(line) + (lw if k == 0 else 0)
+                    x = (W - width) / 2
+                    if k == 0:
+                        d.text((x, y), label, font=F(23, "bold"), fill=fade(col, a))
+                        x += lw
+                    d.text((x, y), line, font=F(23), fill=fade(WHITE, a))
                     y += 31
 
     # --- screenshot scenes ---
@@ -342,7 +355,7 @@ class Renderer:
             lines = wrap(ask, F(20), RW - 36)
             bh = 44 + 27 * len(lines)
             d.rounded_rectangle([x, y, x + RW, y + bh], 14, fill=(28, 58, 92))
-            d.text((x + 16, y + 10), "YOU ASK", font=F(15, "semibold"), fill=MUTED)
+            d.text((x + 16, y + 10), "ASKED IN ROVO", font=F(15, "semibold"), fill=MUTED)
             yy, left = y + 34, ask[:n]
             for line in lines:
                 part, left = left[:len(line)], left[len(line):].lstrip()
@@ -371,13 +384,14 @@ class Renderer:
     def hook(self, sc, lt):
         img = self.bg.copy()
         d = ImageDraw.Draw(img)
-        sentences = [s for s in re.split(r"(?<=[.!?,])\s+", sc["say"]) if s]
-        speak = len(sc["speech"]) / SR
-        total = sum(len(s) for s in sentences)
-        starts, acc = [], 0
-        for s in sentences:
-            starts.append(LEAD + speak * acc / total)
-            acc += len(s)
+        # reveal each on-screen line when its sentence is spoken (character share inside each voice line)
+        starts = []
+        for line in sc["timings"]:
+            sentences = [s for s in re.split(r"(?<=[.!?,])\s+", line["text"]) if s]
+            total, acc = sum(len(s) for s in sentences), 0
+            for s in sentences:
+                starts.append(LEAD + line["start"] + (line["end"] - line["start"]) * acc / total)
+                acc += len(s)
         y = 190
         for i, line in enumerate(sc["lines"]):
             u = ease_out((lt - starts[min(i, len(starts) - 1)]) / 0.35)
@@ -415,6 +429,16 @@ class Renderer:
             bw = F(18, "semibold").getlength(badge) + 36
             d.rounded_rectangle([(W - bw) / 2, 528, (W + bw) / 2, 564], 18, outline=fade(AMBER, w2), width=2)
             centered(d, 535, badge, F(18, "semibold"), fade(AMBER, w2))
+        # the cast
+        c2 = ease_out((lt - 2.2) / 0.5)
+        if c2 > 0:
+            cast = [("Maya", "quality lead", SPEAKERS["M"][1]), ("Sam", "quality engineer", SPEAKERS["S"][1])]
+            parts = [(f"{n} ", F(18, "semibold"), col) for n, _, col in cast[:1]] + [(f"· {cast[0][1]}      ", F(18), MUTED)] + \
+                    [(f"{cast[1][0]} ", F(18, "semibold"), cast[1][2]), (f"· {cast[1][1]}", F(18), MUTED)]
+            x = (W - sum(f.getlength(s) for s, f, _ in parts)) / 2
+            for s, f, col in parts:
+                d.text((x, 590), s, font=f, fill=fade(col, c2))
+                x += f.getlength(s)
         self.captions(d, sc, sc["start"] + lt)
         return img
 
