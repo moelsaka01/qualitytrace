@@ -4,3 +4,4 @@ node_modules/
 
 video/build/
 video/*.mp4
+video/shots/

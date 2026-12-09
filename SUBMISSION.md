@@ -15,9 +15,12 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
 ## Checklist
 
 - [x] App deployed to production (v2.0.0) and distribution set to "Sharing with anyone"
-- [ ] Installation link tried on a second, clean site
+- [x] Installation link tried on a second, clean site (2026-12-09): installs into Jira and Confluence
+      (Jira needed one retry because the site was minutes old); the panel works in production and found
+      the similar incident. The agent could not be tried there because Rovo was not active on that new site.
 - [x] Demo data imported. Agent tested end to end on the demo site (all six actions)
-- [x] Video under 5 minutes (3:34, narrated and captioned, no music): `video/QualityTrace-demo.mp4`, rebuilt by `video/tts.ps1` + `video/build.py`
+- [x] Video under 5 minutes (3:05, narrated and captioned, original generated music, no copyrighted
+      material): `video/QualityTrace-demo.mp4`, rebuilt by `video/tts.ps1` + `video/build.py`
 - [ ] Video uploaded to YouTube as Public or Unlisted, link pasted into Devpost
 - [ ] Devpost text below filled in, with installation link and testing instructions
 - [ ] "How it meets the technology requirement" paragraph filled in
@@ -57,6 +60,9 @@ is eligible for the Runs on Atlassian program.
 
 **Testing instructions.**
 1. Open the installation link (in install-link.txt) and install QualityTrace on your Jira and Confluence site.
+   On a site created only minutes earlier, the Jira part can fail once while the site finishes setting up:
+   wait a minute and click **Install** again. The Rovo agent needs Rovo to be active on the site; the
+   issue panel works without it.
 2. Create a Jira project and import `demo/incidents.csv` (or create a few incidents that share a part number).
 3. Open the newest incident, e.g. "Cracked housing PN-4471-B at mounting boss". Open the QualityTrace panel and the Recurrence tab.
 4. Open Rovo, pick the **Quality Investigator** agent and ask "Has this defect happened before?". Then ask it to score the risk, find the root cause, create corrective actions and publish the 8D report to a Confluence space key. Each write asks for confirmation first.
