@@ -2,7 +2,7 @@
 
 Thumbnail: `video/thumbnail.png` (1280x720, made by `video/thumbnail.py`)
 
-## Title (69 characters)
+## Title (72 characters; YouTube allows 100)
 
 QualityTrace: Catch Repeat Defects with a Rovo AI Agent | Codegeist 2026
 
