@@ -7,6 +7,8 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
 
 ## Links
 
+- Hackathon page (Join hackathon, then Enter a submission): https://codegeist2026.devpost.com/
+- My submissions: https://devpost.com/submit-to/31572-codegeist-2026-build-with-context-ship-with-confidence/manage/submissions
 - Demo video (2:04): https://youtu.be/hbOmOkXwXm0
 - Source: https://github.com/moelsaka01/qualitytrace
 - Installation link (Jira + Confluence, shared with anyone): see [install-link.txt](install-link.txt)
