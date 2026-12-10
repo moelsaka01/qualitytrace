@@ -43,7 +43,7 @@ QualityTrace, Atlassian Codegeist 2026, Codegeist, Atlassian Forge, Rovo agent, 
 
 ## Settings
 
-- Visibility: Public or Unlisted (both meet the Codegeist rules)
+- Visibility: **Public** (the Devpost form does not accept unlisted, private or password-protected videos)
 - Audience: "No, it's not made for kids"
 - Category: Science & Technology
 - Altered or synthetic content: the voices are AI narration of a real product demo, not realistic people or events; YouTube says that does not need the label, but ticking "Yes" is also fine.

@@ -27,7 +27,7 @@ Deadline: **Tue Dec 22, 2026, 12:00 PM Pacific** (Wed Dec 23, 00:00 GMT+4). Aim 
       Apache 2.0, voices af_heart and am_michael, run locally):
       `video/tts_kokoro.py` then `video/build.py` -> `video/QualityTrace-demo.mp4`
 - [x] Video uploaded to YouTube (https://youtu.be/hbOmOkXwXm0), thumbnail and description from `video/youtube.md`
-- [ ] Video link pasted into Devpost
+- [ ] Video set to Public and link pasted into Devpost (form text and gallery: DEVPOST.md)
 - [ ] Devpost text below filled in, with installation link and testing instructions
 - [ ] "How it meets the technology requirement" paragraph filled in
 - [ ] Category + bonus selected, with the bonus write-up
